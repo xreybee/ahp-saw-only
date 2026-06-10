@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SPK Pemilihan Supplier</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Custom styling for standardizing the range slider */
+        input[type=range] {
+            -webkit-appearance: none;
+            width: 100%;
+            background: transparent;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 18px;
+            width: 18px;
+            border-radius: 50%;
+            background: #4f46e5;
+            cursor: pointer;
+            margin-top: -7px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 4px;
+            cursor: pointer;
+            background: #cbd5e1;
+            border-radius: 2px;
+        }
+        input[type=range]:focus {
+            outline: none;
+        }
+        input[type=range]:focus::-webkit-slider-thumb {
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.3);
+        }
+        
+        /* Custom Radio Button styling */
+        .radio-peer:checked + div {
+            background-color: #2563eb;
+            color: white;
+            border-color: #2563eb;
+            box-shadow: 0 4px 6px -1px rgba(37, 99, 235, 0.2);
+        }
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen p-4 md:p-8 font-sans text-gray-800">
+
+    <div class="max-w-[1400px] mx-auto space-y-6">
+        
+        <!-- Header & Method Selector -->
+        <div class="bg-white rounded-2xl shadow-sm p-6 border border-slate-200 text-center">
+            <h1 class="text-3xl md:text-4xl font-extrabold text-gray-900 tracking-tight mb-2">Dashboard Evaluasi Supplier</h1>
+            <p class="text-gray-500 font-medium text-sm md:text-base mb-6">Sistem Pendukung Keputusan Fleksibel</p>
+            
+            <!-- Method Selector -->
+            <div class="inline-flex flex-col sm:flex-row bg-slate-100 p-1.5 rounded-xl border border-slate-200 gap-1 w-full sm:w-auto">
+                <label class="cursor-pointer flex-1">
+                    <input type="radio" name="spkMethod" value="hybrid" class="peer radio-peer sr-only" onchange="changeMethod()" checked>
+                    <div class="px-6 py-3 rounded-lg text-sm font-bold text-gray-600 border border-transparent transition-all text-center">
+                        1. Hybrid (AHP + SAW)
+                    </div>
+                </label>
+                <label class="cursor-pointer flex-1">
+                    <input type="radio" name="spkMethod" value="saw" class="peer radio-peer sr-only" onchange="changeMethod()">
+                    <div class="px-6 py-3 rounded-lg text-sm font-bold text-gray-600 border border-transparent transition-all text-center">
+                        2. SAW Saja
+                    </div>
+                </label>
+                <label class="cursor-pointer flex-1">
+                    <input type="radio" name="spkMethod" value="ahp" class="peer radio-peer sr-only" onchange="changeMethod()">
+                    <div class="px-6 py-3 rounded-lg text-sm font-bold text-gray-600 border border-transparent transition-all text-center">
+                        3. AHP Saja
+                    </div>
+                </label>
+            </div>
+        </div>
+
+        <!-- Main Grid Container -->
+        <div id="mainGrid" class="grid grid-cols-1 xl:grid-cols-12 gap-6 transition-all duration-300">
+            
+            <!-- KOLOM KIRI: AHP -->
+            <div id="ahpContainer" class="xl:col-span-4 flex flex-col gap-6 transition-all duration-300">
+                <div class="bg-white rounded-2xl shadow-sm p-6 border border-slate-200 h-full">
+                    <div class="border-b border-slate-100 pb-4 mb-5">
+                        <h2 class="text-xl font-bold text-indigo-700 flex items-center gap-2">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"></path></svg>
+                            Pembobotan Kriteria (AHP)
+                        </h2>
+                        <p class="text-xs text-gray-500 mt-1">Sesuaikan slider ke arah kriteria yang lebih diprioritaskan.</p>
+                    </div>
+
+                    <div class="space-y-6">
+                        <!-- Harga vs Kualitas -->
+                        <div>
+                            <div class="flex justify-between text-sm font-bold mb-2">
+                                <span class="text-gray-900">Harga (Cost)</span>
+                                <span class="text-gray-900">Kualitas (Benefit)</span>
+                            </div>
+                            <input type="range" id="hk" min="-8" max="8" value="0" oninput="updateAHPUI()">
+                        </div>
+                        <!-- Harga vs Pengiriman -->
+                        <div>
+                            <div class="flex justify-between text-sm font-bold mb-2">
+                                <span class="text-gray-900">Harga (Cost)</span>
+                                <span class="text-gray-900">Pengiriman (Benefit)</span>
+                            </div>
+                            <input type="range" id="hpg" min="-8" max="8" value="0" oninput="updateAHPUI()">
+                        </div>
+                        <!-- Harga vs Pembayaran -->
+                        <div>
+                            <div class="flex justify-between text-sm font-bold mb-2">
+                                <span class="text-gray-900">Harga (Cost)</span>
+                                <span class="text-gray-900">Pembayaran (Benefit)</span>
+                            </div>
+                            <input type="range" id="hpb" min="-8" max="8" value="0" oninput="updateAHPUI()">
+                        </div>
+                        <!-- Kualitas vs Pengiriman -->
+                        <div>
+                            <div class="flex justify-between text-sm font-bold mb-2">
+                                <span class="text-gray-900">Kualitas</span>
+                                <span class="text-gray-900">Pengiriman</span>
+                            </div>
+                            <input type="range" id="kpg" min="-8" max="8" value="0" oninput="updateAHPUI()">
+                        </div>
+                        <!-- Kualitas vs Pembayaran -->
+                        <div>
+                            <div class="flex justify-between text-sm font-bold mb-2">
+                                <span class="text-gray-900">Kualitas</span>
+                                <span class="text-gray-900">Pembayaran</span>
+                            </div>
+                            <input type="range" id="kpb" min="-8" max="8" value="0" oninput="updateAHPUI()">
+                        </div>
+                        <!-- Pengiriman vs Pembayaran -->
+                        <div>
+                            <div class="flex justify-between text-sm font-bold mb-2">
+                                <span class="text-gray-900">Pengiriman</span>
+                                <span class="text-gray-900">Pembayaran</span>
+                            </div>
+                            <input type="range" id="pgpb" min="-8" max="8" value="0" oninput="updateAHPUI()">
+                        </div>
+                    </div>
+
+                    <!-- Hasil Bobot Ringkas (Untuk Hybrid) -->
+                    <div id="ahpPreviewHybrid" class="mt-6 bg-indigo-50/50 p-5 rounded-xl border border-indigo-100">
+                        <h3 class="font-bold text-indigo-900 mb-3 text-sm">Bobot Saat Ini:</h3>
+                        <div class="grid grid-cols-2 gap-3 text-sm">
+                            <div class="flex justify-between bg-white p-2 rounded shadow-sm border border-slate-100"><span class="font-medium text-gray-600">Harga:</span> <span id="w-h" class="font-bold text-indigo-700">25.00%</span></div>
+                            <div class="flex justify-between bg-white p-2 rounded shadow-sm border border-slate-100"><span class="font-medium text-gray-600">Kualitas:</span> <span id="w-k" class="font-bold text-indigo-700">25.00%</span></div>
+                            <div class="flex justify-between bg-white p-2 rounded shadow-sm border border-slate-100"><span class="font-medium text-gray-600">Pengiriman:</span> <span id="w-pg" class="font-bold text-indigo-700">25.00%</span></div>
+                            <div class="flex justify-between bg-white p-2 rounded shadow-sm border border-slate-100"><span class="font-medium text-gray-600">Pembayaran:</span> <span id="w-pb" class="font-bold text-indigo-700">25.00%</span></div>
+                        </div>
+                    </div>
+                    
+                    <!-- Tombol Hitung AHP (Hanya tampil di mode AHP Saja) -->
+                    <div id="btnHitungAHPContainer" class="mt-6 hidden">
+                        <button onclick="hitungAHPDetail()" class="w-full bg-indigo-600 text-white font-extrabold py-3.5 rounded-xl shadow-md hover:bg-indigo-700 hover:shadow-lg transition-all text-sm flex justify-center items-center gap-2">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+                            HITUNG BOBOT KRITERIA (AHP)
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- HASIL AHP DETAIL (Muncul di AHP Saja) -->
+            <div id="ahpResultContainer" class="hidden xl:col-span-8 flex flex-col gap-6">
+                <div class="bg-white rounded-2xl shadow-sm p-6 border border-slate-200">
+                    <h2 class="text-xl font-bold text-indigo-700 mb-5 border-b border-slate-100 pb-4 flex items-center gap-2">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                        Hasil Analisis Pembobotan AHP
+                    </h2>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                        <!-- Bar Chart Weights -->
+                        <div class="space-y-4 bg-slate-50 p-5 rounded-xl border border-slate-100">
+                            <h3 class="font-bold text-gray-700 text-sm mb-4">Persentase Bobot Kriteria</h3>
+                            <div>
+                                <div class="flex justify-between text-xs font-bold mb-1"><span class="text-gray-700">Harga (Cost)</span><span id="bar-val-h" class="text-indigo-600">0%</span></div>
+                                <div class="w-full bg-gray-200 rounded-full h-2.5"><div id="bar-w-h" class="bg-indigo-600 h-2.5 rounded-full transition-all duration-500" style="width: 0%"></div></div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-xs font-bold mb-1"><span class="text-gray-700">Kualitas (Benefit)</span><span id="bar-val-k" class="text-blue-500">0%</span></div>
+                                <div class="w-full bg-gray-200 rounded-full h-2.5"><div id="bar-w-k" class="bg-blue-500 h-2.5 rounded-full transition-all duration-500" style="width: 0%"></div></div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-xs font-bold mb-1"><span class="text-gray-700">Pengiriman (Benefit)</span><span id="bar-val-pg" class="text-emerald-500">0%</span></div>
+                                <div class="w-full bg-gray-200 rounded-full h-2.5"><div id="bar-w-pg" class="bg-emerald-500 h-2.5 rounded-full transition-all duration-500" style="width: 0%"></div></div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-xs font-bold mb-1"><span class="text-gray-700">Pembayaran (Benefit)</span><span id="bar-val-pb" class="text-amber-500">0%</span></div>
+                                <div class="w-full bg-gray-200 rounded-full h-2.5"><div id="bar-w-pb" class="bg-amber-500 h-2.5 rounded-full transition-all duration-500" style="width: 0%"></div></div>
+                            </div>
+                        </div>
+
+                        <!-- Consistency Ratio -->
+                        <div class="bg-slate-50 p-5 rounded-xl border border-slate-100 flex flex-col justify-center">
+                            <h3 class="font-bold text-gray-700 text-sm mb-2 text-center">Uji Konsistensi Logika (CR)</h3>
+                            <div class="text-center my-4">
+                                <span id="cr-value" class="text-4xl font-extrabold text-gray-900 tracking-tighter">0.000</span>
+                            </div>
+                            <div id="cr-alert" class="p-3 rounded-lg text-sm font-bold text-center border">
+                                <!-- Status CR -->
+                            </div>
+                            <p class="text-xs text-gray-500 mt-4 text-center">Nilai CR harus &le; 0.1 (10%) agar bobot dianggap konsisten dan valid.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- KOLOM KANAN: SAW & HASIL -->
+            <div id="sawContainer" class="xl:col-span-8 flex flex-col gap-6 transition-all duration-300">
+                
+                <div class="bg-white rounded-2xl shadow-sm p-6 border border-slate-200">
+                    
+                    <div class="flex flex-col md:flex-row justify-between items-start md:items-center border-b border-slate-100 pb-4 mb-5 gap-4">
+                        <div>
+                            <h2 class="text-xl font-bold text-blue-700 flex items-center gap-2">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+                                Data Evaluasi Supplier (SAW)
+                            </h2>
+                            <p class="text-xs text-gray-500 mt-1">Ubah nama atau nilai aktual masing-masing supplier secara langsung pada tabel di bawah.</p>
+                        </div>
+                        <button onclick="addSupplier()" class="bg-blue-50 text-blue-700 hover:bg-blue-100 hover:text-blue-800 border border-blue-200 px-4 py-2.5 rounded-xl font-bold text-sm transition-all flex items-center gap-2 shadow-sm whitespace-nowrap">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+                            (+) Tambah Supplier Baru
+                        </button>
+                    </div>
+
+                    <!-- INPUT BOBOT MANUAL (Muncul Jika "SAW Saja") -->
+                    <div id="manualWeightContainer" class="hidden mb-6 bg-blue-50/50 p-4 rounded-xl border border-blue-100">
+                        <h3 class="font-bold text-blue-800 text-sm mb-3">Masukkan Bobot Kriteria Manual (Skala 1-100)</h3>
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                            <div>
+                                <label class="block text-xs font-bold text-gray-700 mb-1">Harga (Cost)</label>
+                                <input type="number" id="mw-h" value="25" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-black font-bold focus:ring-2 focus:ring-blue-500 outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-gray-700 mb-1">Kualitas (Ben)</label>
+                                <input type="number" id="mw-k" value="25" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-black font-bold focus:ring-2 focus:ring-blue-500 outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-gray-700 mb-1">Pengiriman (Ben)</label>
+                                <input type="number" id="mw-pg" value="25" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-black font-bold focus:ring-2 focus:ring-blue-500 outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-gray-700 mb-1">Pembayaran (Ben)</label>
+                                <input type="number" id="mw-pb" value="25" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-black font-bold focus:ring-2 focus:ring-blue-500 outline-none">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tabel Input Supplier -->
+                    <div class="overflow-x-auto rounded-xl border border-gray-200">
+                        <table class="w-full text-sm text-left whitespace-nowrap">
+                            <thead class="bg-slate-50 text-slate-700 uppercase font-bold text-xs border-b border-gray-200">
+                                <tr>
+                                    <th class="px-4 py-4 min-w-[180px]">Nama Supplier</th>
+                                    <th class="px-4 py-4 min-w-[130px]">Harga (Cost)<br><span class="text-slate-400 text-[10px] normal-case font-medium tracking-normal">Semakin kecil semakin baik</span></th>
+                                    <th class="px-4 py-4 min-w-[130px]">Kualitas (Benefit)<br><span class="text-slate-400 text-[10px] normal-case font-medium tracking-normal">Skor (1-100)</span></th>
+                                    <th class="px-4 py-4 min-w-[130px]">Pengiriman (Benefit)<br><span class="text-slate-400 text-[10px] normal-case font-medium tracking-normal">Skor Kecepatan (1-10)</span></th>
+                                    <th class="px-4 py-4 min-w-[130px]">Pembayaran (Benefit)<br><span class="text-slate-400 text-[10px] normal-case font-medium tracking-normal">Skor Fleksibilitas (1-10)</span></th>
+                                    <th class="px-4 py-4 w-16 text-center">Hapus</th>
+                                </tr>
+                            </thead>
+                            <tbody id="supplierBody" class="divide-y divide-gray-100 bg-white">
+                                <!-- Data Default 1 -->
+                                <tr class="hover:bg-slate-50 transition-colors group">
+                                    <td class="p-3"><input type="text" value="PT Sumber Makmur" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-black font-bold focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none shadow-sm"></td>
+                                    <td class="p-3"><input type="number" value="150000" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-black font-bold focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none shadow-sm"></td>
+                                    <td class="p-3"><input type="number" value="85" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-black font-bold focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none shadow-sm"></td>
+                                    <td class="p-3"><input type="number" value="8" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-black font-bold focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none shadow-sm"></td>
+                                    <td class="p-3"><input type="number" value="7" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-black font-bold focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none shadow-sm"></td>
+                                    <td class="p-3 text-center">
+                                        <button onclick="removeSupplier(this)" class="text-gray-400 hover:text-red-500 hover:bg-red-50 p-2 rounded-lg transition-colors focus:outline-none" title="Hapus Supplier">
+                                            <svg class="w-5 h-5 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                                        </button>
+                                    </td>
+                                </tr>
+                                <!-- Data Default 2 -->
+                                <tr class="hover:bg-slate-50 transition-colors group">
+                                    <td class="p-3"><input type="text" value="CV Pangan Abadi" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-black font-bold focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none shadow-sm"></td>
+                                    <td class="p-3"><input type="number" value="142000" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-black font-bold focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none shadow-sm"></td>
+                                    <td class="p-3"><input type="number" value="75" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-black font-bold focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none shadow-sm"></td>
+                                    <td class="p-3"><input type="number" value="9" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-black font-bold focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none shadow-sm"></td>
+                                    <td class="p-3"><input type="number" value="6" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-black font-bold focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none shadow-sm"></td>
+                                    <td class="p-3 text-center">
+                                        <button onclick="removeSupplier(this)" class="text-gray-400 hover:text-red-500 hover:bg-red-50 p-2 rounded-lg transition-colors focus:outline-none" title="Hapus Supplier">
+                                            <svg class="w-5 h-5 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                                        </button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Action Button SAW -->
+                <div id="btnHitungSAWContainer">
+                    <button onclick="hitungSAW()" class="w-full bg-blue-600 text-white font-extrabold py-4 rounded-2xl shadow-lg hover:bg-blue-700 hover:shadow-xl hover:-translate-y-0.5 transition-all duration-200 text-lg flex justify-center items-center gap-3">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                        HITUNG REKOMENDASI (SAW)
+                    </button>
+                </div>
+
+                <!-- Hasil Ranking Container -->
+                <div id="resultContainer" class="hidden bg-white rounded-2xl shadow-sm p-6 border border-slate-200">
+                    <h2 class="text-xl font-bold text-emerald-600 mb-5 border-b border-slate-100 pb-4 flex items-center gap-2">
+                        <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path></svg>
+                        Leaderboard Hasil Rekomendasi Supplier
+                    </h2>
+                    
+                    <div class="overflow-hidden rounded-xl border border-gray-200 shadow-sm">
+                        <table class="w-full text-sm text-left">
+                            <thead class="bg-slate-50 text-slate-700 uppercase font-bold text-xs border-b border-gray-200">
+                                <tr>
+                                    <th class="px-6 py-4 w-20 text-center">Peringkat</th>
+                                    <th class="px-6 py-4">Nama Supplier</th>
+                                    <th class="px-6 py-4 w-40 text-center">Skor Akhir</th>
+                                </tr>
+                            </thead>
+                            <tbody id="resultBody" class="divide-y divide-gray-100">
+                                <!-- Hasil Akan Disisipkan di Sini -->
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <!-- Keterangan Warna -->
+                    <div class="mt-6 flex flex-wrap gap-4 text-xs font-bold text-gray-600 justify-center bg-slate-50 p-3 rounded-lg border border-slate-100">
+                        <div class="flex items-center gap-2"><span class="w-4 h-4 rounded bg-emerald-100 border border-emerald-300 inline-block"></span> Sangat Direkomendasikan (> 0.8)</div>
+                        <div class="flex items-center gap-2"><span class="w-4 h-4 rounded bg-yellow-100 border border-yellow-300 inline-block"></span> Direkomendasikan (0.5 - 0.8)</div>
+                        <div class="flex items-center gap-2"><span class="w-4 h-4 rounded bg-red-100 border border-red-300 inline-block"></span> Kurang Direkomendasikan (&lt; 0.5)</div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN JAVASCRIPT LOGIC -->
+    <script>
+        // --- 0. UI CONTROLLER (MODE SWITCHER) ---
+        function changeMethod() {
+            const method = document.querySelector('input[name="spkMethod"]:checked').value;
+            
+            const ahpContainer = document.getElementById('ahpContainer');
+            const sawContainer = document.getElementById('sawContainer');
+            const manualWeightContainer = document.getElementById('manualWeightContainer');
+            const ahpPreviewHybrid = document.getElementById('ahpPreviewHybrid');
+            const btnHitungAHPContainer = document.getElementById('btnHitungAHPContainer');
+            const ahpResultContainer = document.getElementById('ahpResultContainer');
+            const resultContainer = document.getElementById('resultContainer');
+
+            // Reset visibilitas dasar
+            ahpContainer.classList.remove('hidden');
+            sawContainer.classList.remove('hidden');
+            ahpResultContainer.classList.add('hidden');
+            resultContainer.classList.add('hidden');
+
+            if (method === 'hybrid') {
+                ahpContainer.className = "xl:col-span-4 flex flex-col gap-6 transition-all duration-300";
+                sawContainer.className = "xl:col-span-8 flex flex-col gap-6 transition-all duration-300";
+                manualWeightContainer.classList.add('hidden');
+                ahpPreviewHybrid.classList.remove('hidden');
+                btnHitungAHPContainer.classList.add('hidden');
+                updateAHPUI(); // Refresh bobot AHP ke UI Hybrid
+
+            } else if (method === 'saw') {
+                ahpContainer.classList.add('hidden');
+                sawContainer.className = "xl:col-span-12 flex flex-col gap-6 transition-all duration-300";
+                manualWeightContainer.classList.remove('hidden');
+                
+            } else if (method === 'ahp') {
+                ahpContainer.className = "xl:col-span-12 md:w-8/12 mx-auto flex flex-col gap-6 transition-all duration-300";
+                sawContainer.classList.add('hidden');
+                ahpPreviewHybrid.classList.add('hidden');
+                btnHitungAHPContainer.classList.remove('hidden');
+            }
+        }
+
+        // --- 1. MODUL AHP (PEMBOBOTAN & KONSISTENSI) ---
+        let bobotGlobal = [0.25, 0.25, 0.25, 0.25]; 
+
+        function sliderKeSkalaAHP(val) {
+            if (val < 0) return Math.abs(val) + 1; // Kiri dominan
+            if (val > 0) return 1 / (val + 1);     // Kanan dominan
+            return 1; // Sama penting
+        }
+
+        function getAHPMatrix() {
+            const hk = parseInt(document.getElementById('hk').value);
+            const hpg = parseInt(document.getElementById('hpg').value);
+            const hpb = parseInt(document.getElementById('hpb').value);
+            const kpg = parseInt(document.getElementById('kpg').value);
+            const kpb = parseInt(document.getElementById('kpb').value);
+            const pgpb = parseInt(document.getElementById('pgpb').value);
+
+            const a01 = sliderKeSkalaAHP(hk);
+            const a02 = sliderKeSkalaAHP(hpg);
+            const a03 = sliderKeSkalaAHP(hpb);
+            const a12 = sliderKeSkalaAHP(kpg);
+            const a13 = sliderKeSkalaAHP(kpb);
+            const a23 = sliderKeSkalaAHP(pgpb);
+
+            return [
+                [1,      a01,   a02,   a03],
+                [1/a01,  1,     a12,   a13],
+                [1/a02,  1/a12, 1,     a23],
+                [1/a03,  1/a13, 1/a23, 1  ]
+            ];
+        }
+
+        function kalkulasiAHP() {
+            const matrix = getAHPMatrix();
+            const colSums = [0, 0, 0, 0];
+            
+            // A. Jumlah Kolom
+            for (let i = 0; i < 4; i++) {
+                for (let j = 0; j < 4; j++) {
+                    colSums[j] += matrix[i][j];
+                }
+            }
+
+            // B. Normalisasi & Eigenvector (Bobot)
+            const bobot = [0, 0, 0, 0];
+            for (let i = 0; i < 4; i++) {
+                for (let j = 0; j < 4; j++) {
+                    bobot[i] += matrix[i][j] / colSums[j];
+                }
+                bobot[i] /= 4;
+            }
+            return bobot;
+        }
+
+        function kalkulasiCR(bobot) {
+            const matrix = getAHPMatrix();
+            let wsv = [0, 0, 0, 0]; // Weighted Sum Vector
+            let ratio = [0, 0, 0, 0];
+            let lambdaMax = 0;
+
+            for (let i = 0; i < 4; i++) {
+                for (let j = 0; j < 4; j++) {
+                    wsv[i] += matrix[i][j] * bobot[j];
+                }
+                ratio[i] = wsv[i] / bobot[i];
+                lambdaMax += ratio[i];
+            }
+            lambdaMax /= 4;
+
+            const n = 4;
+            const CI = (lambdaMax - n) / (n - 1);
+            const RI = 0.90; // Random Index untuk n=4
+            const CR = CI / RI;
+
+            return CR;
+        }
+
+        // Dipanggil otomatis saat slider digeser (Hanya untuk preview Hybrid)
+        function updateAHPUI() {
+            const method = document.querySelector('input[name="spkMethod"]:checked').value;
+            if(method !== 'ahp') {
+                bobotGlobal = kalkulasiAHP();
+                document.getElementById('w-h').innerText = (bobotGlobal[0] * 100).toFixed(2) + '%';
+                document.getElementById('w-k').innerText = (bobotGlobal[1] * 100).toFixed(2) + '%';
+                document.getElementById('w-pg').innerText = (bobotGlobal[2] * 100).toFixed(2) + '%';
+                document.getElementById('w-pb').innerText = (bobotGlobal[3] * 100).toFixed(2) + '%';
+            }
+        }
+
+        // Dipanggil saat klik tombol "Hitung Bobot Kriteria" di mode AHP Saja
+        function hitungAHPDetail() {
+            const bobot = kalkulasiAHP();
+            const CR = kalkulasiCR(bobot);
+
+            // Tampilkan container hasil
+            const container = document.getElementById('ahpResultContainer');
+            container.classList.remove('hidden');
+
+            // Update UI Bar Chart
+            const wH = (bobot[0] * 100).toFixed(2);
+            const wK = (bobot[1] * 100).toFixed(2);
+            const wPg = (bobot[2] * 100).toFixed(2);
+            const wPb = (bobot[3] * 100).toFixed(2);
+
+            document.getElementById('bar-val-h').innerText = wH + '%';
+            document.getElementById('bar-w-h').style.width = wH + '%';
+            
+            document.getElementById('bar-val-k').innerText = wK + '%';
+            document.getElementById('bar-w-k').style.width = wK + '%';
+            
+            document.getElementById('bar-val-pg').innerText = wPg + '%';
+            document.getElementById('bar-w-pg').style.width = wPg + '%';
+            
+            document.getElementById('bar-val-pb').innerText = wPb + '%';
+            document.getElementById('bar-w-pb').style.width = wPb + '%';
+
+            // Update UI CR
+            document.getElementById('cr-value').innerText = CR.toFixed(4);
+            const alertDiv = document.getElementById('cr-alert');
+            if (CR <= 0.1) {
+                alertDiv.className = "p-3 rounded-lg text-sm font-bold text-center border bg-emerald-100 text-emerald-800 border-emerald-300";
+                alertDiv.innerHTML = "✓ KONSISTEN (Valid)";
+            } else {
+                alertDiv.className = "p-3 rounded-lg text-sm font-bold text-center border bg-red-100 text-red-800 border-red-300";
+                alertDiv.innerHTML = "✗ TIDAK KONSISTEN (CR > 0.1) - Silakan sesuaikan slider";
+            }
+
+            container.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+
+        // --- 2. MODUL DOM MANIPULATION SAW ---
+        let supplierCounter = 2; 
+
+        function addSupplier() {
+            supplierCounter++;
+            const tbody = document.getElementById('supplierBody');
+            const tr = document.createElement('tr');
+            tr.className = 'hover:bg-slate-50 transition-colors group';
+            const namaBaru = `Supplier Baru ${supplierCounter}`;
+
+            tr.innerHTML = `
+                <td class="p-3"><input type="text" value="${namaBaru}" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-black font-bold focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none shadow-sm"></td>
+                <td class="p-3"><input type="number" value="0" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-black font-bold focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none shadow-sm"></td>
+                <td class="p-3"><input type="number" value="0" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-black font-bold focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none shadow-sm"></td>
+                <td class="p-3"><input type="number" value="0" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-black font-bold focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none shadow-sm"></td>
+                <td class="p-3"><input type="number" value="0" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-black font-bold focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none shadow-sm"></td>
+                <td class="p-3 text-center">
+                    <button onclick="removeSupplier(this)" class="text-gray-400 hover:text-red-500 hover:bg-red-50 p-2 rounded-lg transition-colors focus:outline-none" title="Hapus Supplier">
+                        <svg class="w-5 h-5 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                    </button>
+                </td>
+            `;
+            tbody.appendChild(tr);
+        }
+
+        function removeSupplier(btn) {
+            const baris = btn.closest('tr');
+            if(document.querySelectorAll('#supplierBody tr').length > 1) {
+                baris.remove();
+            } else {
+                alert("Minimal harus tersisa 1 supplier untuk dihitung!");
+            }
+        }
+
+        // --- 3. MODUL PERHITUNGAN SAW ---
+        function getBobotSAW() {
+            const method = document.querySelector('input[name="spkMethod"]:checked').value;
+            
+            if (method === 'hybrid') {
+                return kalkulasiAHP(); // Ambil langsung dari matrix AHP saat ini
+            } else if (method === 'saw') {
+                // Ambil dari input manual & normalisasi jika totalnya tidak pas 1 (atau 100)
+                let w1 = parseFloat(document.getElementById('mw-h').value) || 0;
+                let w2 = parseFloat(document.getElementById('mw-k').value) || 0;
+                let w3 = parseFloat(document.getElementById('mw-pg').value) || 0;
+                let w4 = parseFloat(document.getElementById('mw-pb').value) || 0;
+                
+                let total = w1 + w2 + w3 + w4;
+                if(total === 0) return [0.25, 0.25, 0.25, 0.25]; // fallback
+                
+                return [w1/total, w2/total, w3/total, w4/total];
+            }
+            return [0,0,0,0];
+        }
+
+        function hitungSAW() {
+            const bobot = getBobotSAW();
+            
+            const trList = document.querySelectorAll('#supplierBody tr');
+            let dataSupplier = [];
+            let valHarga = [], valKualitas = [], valPengiriman = [], valPembayaran = [];
+
+            // A. Kumpulkan data tabel
+            trList.forEach(tr => {
+                const inputs = tr.querySelectorAll('input');
+                const nama = inputs[0].value;
+                const h = parseFloat(inputs[1].value) || 0;
+                const k = parseFloat(inputs[2].value) || 0;
+                const pg = parseFloat(inputs[3].value) || 0;
+                const pb = parseFloat(inputs[4].value) || 0;
+
+                dataSupplier.push({ nama, h, k, pg, pb, skorAkhir: 0 });
+                valHarga.push(h); 
+                valKualitas.push(k); 
+                valPengiriman.push(pg); 
+                valPembayaran.push(pb);
+            });
+
+            if (dataSupplier.length === 0) return;
+
+            // B. Cari Nilai Min & Max
+            const minHarga = Math.min(...valHarga); // Cost
+            const maxKualitas = Math.max(...valKualitas); // Benefit
+            const maxPengiriman = Math.max(...valPengiriman); // Benefit
+            const maxPembayaran = Math.max(...valPembayaran); // Benefit
+
+            // C. Normalisasi & Hitung Skor Preferensi
+            dataSupplier.forEach(sup => {
+                const normH  = (sup.h === 0) ? 0 : (minHarga / sup.h); // COST
+                const normK  = (maxKualitas === 0) ? 0 : (sup.k / maxKualitas); // BENEFIT
+                const normPg = (maxPengiriman === 0) ? 0 : (sup.pg / maxPengiriman); // BENEFIT
+                const normPb = (maxPembayaran === 0) ? 0 : (sup.pb / maxPembayaran); // BENEFIT
+
+                sup.skorAkhir = (bobot[0] * normH) + 
+                                (bobot[1] * normK) + 
+                                (bobot[2] * normPg) + 
+                                (bobot[3] * normPb);
+            });
+
+            // D. Urutkan Ranking
+            dataSupplier.sort((a, b) => b.skorAkhir - a.skorAkhir);
+
+            // E. Render Hasil
+            const resultBody = document.getElementById('resultBody');
+            resultBody.innerHTML = ''; 
+            
+            dataSupplier.forEach((sup, index) => {
+                let bgWarna = 'bg-red-100 text-red-800 border-red-200';
+                if (sup.skorAkhir > 0.8) {
+                    bgWarna = 'bg-emerald-100 text-emerald-800 border-emerald-200';
+                } else if (sup.skorAkhir >= 0.5) {
+                    bgWarna = 'bg-yellow-100 text-yellow-800 border-yellow-300';
+                }
+
+                const isJuara = index === 0;
+                const iconJuara = isJuara ? `<svg class="w-5 h-5 text-yellow-500 inline-block mr-1.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M5 2a1 1 0 011 1v1h1a1 1 0 010 2H6v1a1 1 0 01-2 0V6H3a1 1 0 010-2h1V3a1 1 0 011-1zm0 10a1 1 0 011 1v1h1a1 1 0 110 2H6v1a1 1 0 11-2 0v-1H3a1 1 0 110-2h1v-1a1 1 0 011-1zM12 2a1 1 0 01.967.744L14.146 7.2 17.5 9.134a1 1 0 010 1.732l-3.354 1.935-1.18 4.455a1 1 0 01-.966.744H8a1 1 0 01-.967-.744l-1.18-4.455-3.354-1.935a1 1 0 010-1.732L5.854 7.2l1.18-4.456A1 1 0 018 2h4zm-1.84 2H9.84l-1.036 3.913a1 1 0 01-.6.65L5.47 9.875l2.735 1.579a1 1 0 01.558.75l1.077 4.062h1.32l1.076-4.061a1 1 0 01.559-.75l2.735-1.579-2.735-1.312a1 1 0 01-.6-.65L10.16 4z" clip-rule="evenodd"></path></svg>` : '';
+
+                const trHTML = `
+                    <tr class="bg-white border-b border-gray-100 ${isJuara ? 'bg-yellow-50/30' : ''}">
+                        <td class="px-6 py-4 text-center">
+                            <span class="inline-flex items-center justify-center w-8 h-8 rounded-full ${isJuara ? 'bg-yellow-400 text-white shadow-md' : 'bg-slate-100 text-slate-500'} font-bold text-sm">
+                                ${index + 1}
+                            </span>
+                        </td>
+                        <td class="px-6 py-4 text-gray-900 font-extrabold text-base flex items-center h-full pt-5">
+                            ${iconJuara}${sup.nama}
+                        </td>
+                        <td class="px-6 py-4 text-center">
+                            <span class="px-4 py-1.5 rounded-lg border ${bgWarna} font-extrabold text-sm shadow-sm inline-flex items-center justify-center min-w-[90px]">
+                                ${sup.skorAkhir.toFixed(4)}
+                            </span>
+                        </td>
+                    </tr>
+                `;
+                resultBody.insertAdjacentHTML('beforeend', trHTML);
+            });
+
+            // Tampilkan hasil
+            const containerHasil = document.getElementById('resultContainer');
+            containerHasil.classList.remove('hidden');
+            containerHasil.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        // Inisialisasi awal saat halaman dimuat
+        window.onload = () => {
+            updateAHPUI();
+        };
+    </script>
+</body>
+</html>
